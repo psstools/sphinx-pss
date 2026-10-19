@@ -31,10 +31,14 @@ A back-end that can't draw is **one warning per build** (``pss.diagrams``),
 given when a page first asks for a diagram, and the diagram is left out: a
 missing ``dot`` never fails a build on its own.
 
-Links are resolved when the page is written, not when it is read: a diagram
-can link to an object documented on a page that hasn't been read yet. The
-directive leaves a `pss_diagram` node holding the graph, and `resolve_diagrams`
-replaces it with the back-end's node once every object is known.
+A directive puts the back-end's node in the doctree when the page is read,
+drawn without links, and keeps the graph on it (``pss_graph``). The pickled
+doctree is then the same whatever builder read it, so a builder that renders
+the back-end's nodes from the pickle before ``doctree-resolved`` (such as
+sphinxcontrib-confluencebuilder) sees them, and builders can share a doctree
+cache (``sphinx-build -M`` does). Links are HTML-only and added when the page
+is written, by `resolve_diagrams`: a diagram can link to an object documented
+on a page that hasn't been read yet.
 """
 
 from __future__ import annotations
@@ -123,14 +127,6 @@ _WRAP_DECISION = 22
 _STATE: dict[str, dict[str, Any]] = {}
 
 
-class pss_diagram(nodes.General, nodes.Element):
-    """A diagram waiting for its links: replaced by `resolve_diagrams`.
-
-    Holds the `Graph` in ``graph``, the back-end in ``backend`` and the
-    alternative text in ``alt``.
-    """
-
-
 def start_build(app) -> None:
     """Note which back-ends can draw; called when a build starts."""
     _STATE[str(app.srcdir)] = {
@@ -173,14 +169,35 @@ def backend(env, location: Any) -> str | None:
     return None
 
 
-def diagram_node(graph: Graph, backend_name: str, alt: str, *, classes: list[str] | None = None) -> pss_diagram:
-    """A diagram of ``graph`` for ``backend_name``; ``alt`` describes it for readers who can't see it."""
-    node = pss_diagram()
-    node["graph"] = graph
-    node["backend"] = backend_name
+def diagram_node(
+    graph: Graph, backend_name: str, alt: str, docname: str, *, classes: list[str] | None = None
+) -> nodes.Element:
+    """``backend_name``'s node drawing ``graph``, without links, on page ``docname``.
+
+    ``alt`` describes it for readers who can't see it. The node keeps the
+    graph in ``pss_graph``, for `resolve_diagrams` to link.
+    """
+    if backend_name == "mermaid":
+        from sphinxcontrib.mermaid import mermaid
+
+        node = mermaid()
+        node["code"] = to_mermaid(graph)
+        node["options"] = {}
+    else:
+        from sphinx.ext.graphviz import graphviz
+
+        node = graphviz()
+        node["code"] = to_dot(graph)
+        node["options"] = {"docname": docname}
+    node["pss_graph"] = graph
     node["alt"] = alt
     node["classes"] = ["pss-diagram", *(classes or [])]
     return node
+
+
+def diagram_nodes(doctree: nodes.Node) -> list[nodes.Element]:
+    """Each diagram `diagram_node` drew in ``doctree``, in document order."""
+    return list(doctree.findall(lambda n: isinstance(n, nodes.Element) and "pss_graph" in n.attributes))
 
 
 # --- text ---------------------------------------------------------------------------
@@ -321,29 +338,17 @@ def to_mermaid(graph: Graph, urls: dict[str, str] | None = None) -> str:
 
 
 def resolve_diagrams(app, doctree: nodes.document, docname: str) -> None:
-    """Turn each `pss_diagram` into the back-end's node, with its links resolved.
+    """Redraw each diagram on an HTML page with its links resolved.
 
     Connected to ``doctree-resolved``, when every object in the project has
-    its page.
+    its page. Other builders keep the diagram as it was read, without links.
     """
-    for node in list(doctree.findall(pss_diagram)):
-        graph: Graph = node["graph"]
-        urls = _urls(app, graph, docname) if app.builder.format == "html" else {}
-        if node["backend"] == "mermaid":
-            from sphinxcontrib.mermaid import mermaid
-
-            new = mermaid()
-            new["code"] = to_mermaid(graph, urls)
-            new["options"] = {}
-        else:
-            from sphinx.ext.graphviz import graphviz
-
-            new = graphviz()
-            new["code"] = to_dot(graph, urls)
-            new["options"] = {"docname": docname}
-        new["alt"] = node["alt"]
-        new["classes"] = list(node["classes"])
-        node.replace_self(new)
+    if app.builder.format != "html":
+        return
+    for node in diagram_nodes(doctree):
+        graph: Graph = node["pss_graph"]
+        urls = _urls(app, graph, docname)
+        node["code"] = to_mermaid(graph, urls) if node.tagname == "mermaid" else to_dot(graph, urls)
 
 
 def _urls(app, graph: Graph, fromdoc: str) -> dict[str, str]:
@@ -365,6 +370,5 @@ def _urls(app, graph: Graph, fromdoc: str) -> dict[str, str]:
 
 def setup(app) -> None:
     app.setup_extension("sphinx.ext.graphviz")
-    app.add_node(pss_diagram)
     app.connect("doctree-resolved", resolve_diagrams)
     app.connect("builder-inited", start_build)

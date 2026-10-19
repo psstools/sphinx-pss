@@ -247,7 +247,11 @@ def render_steps(
         if name is not None:
             graph = steps_flowchart(doc, lambda ref: f"{table.display_path(ref.path)}:{ref.line}")
             flowchart = diagrams.diagram_node(
-                graph, name, f"Flowchart of {graph.title}", classes=["pss-steps-flowchart"]
+                graph,
+                name,
+                f"Flowchart of {graph.title}",
+                directive.env.docname,
+                classes=["pss-steps-flowchart"],
             )
             flowchart["pss:target"] = doc.target
 

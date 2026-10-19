@@ -57,6 +57,9 @@ def setup(app: Sphinx) -> dict[str, Any]:
 
     return {
         "version": __version__,
+        # Raise it when what the pickled doctrees hold changes, so an old
+        # environment is read again (2: diagrams are drawn when read).
+        "env_version": 2,
         "parallel_read_safe": False,
         "parallel_write_safe": True,
     }

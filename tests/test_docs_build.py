@@ -217,9 +217,9 @@ def test_the_ethernet_example_renders_both_numberings(docs_build) -> None:
 
 def _flowcharts(app, docname: str) -> list:
     """Each step flowchart on a page, as the graph the build drew."""
-    from sphinx_pss.autodoc.diagrams import pss_diagram
+    from sphinx_pss.autodoc.diagrams import diagram_nodes
 
-    return [node["graph"] for node in app.env.get_doctree(docname).findall(pss_diagram)]
+    return [node["pss_graph"] for node in diagram_nodes(app.env.get_doctree(docname))]
 
 
 def test_the_steps_page_draws_a_live_flowchart(docs_build) -> None:
@@ -335,7 +335,7 @@ def test_the_activities_page_puts_a_diagram_in_an_entry(docs_build) -> None:
     """``AD3-DOC-1``: ``:activity-diagram:`` on ``autopssaction``."""
     from sphinx import addnodes
 
-    from sphinx_pss.autodoc.diagrams import pss_diagram
+    from sphinx_pss.autodoc.diagrams import diagram_nodes
 
     app, _ = docs_build
     doctree = app.env.get_doctree("usage/activities")
@@ -343,7 +343,7 @@ def test_the_activities_page_puts_a_diagram_in_an_entry(docs_build) -> None:
         d for d in doctree.findall(addnodes.desc) if "burst_copy" in d.next_node(addnodes.desc_signature).astext()
     )
 
-    (diagram,) = list(entry.findall(pss_diagram))
+    (diagram,) = diagram_nodes(entry)
     assert diagram["pss:target"] == "xfer_pkg::dma_c::burst_copy"
 
 

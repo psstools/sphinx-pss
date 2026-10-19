@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **Diagrams were left out of sphinxcontrib-confluencebuilder output**
+  (`-b confluence`). Each was one `unknown node graphviz` warning, and the
+  page had no image. confluencebuilder renders Graphviz from the doctrees
+  before they are resolved, which is before sphinx-pss drew them. Diagrams
+  are now in the doctree as soon as a page is read, without links, and an
+  HTML build adds the links when it writes the page. The pickled doctree is
+  the same for every builder, so `sphinx-build -M`, which shares one doctree
+  cache across builders, works in any order. The extension now declares an
+  `env_version`, so an environment pickled by an earlier release is read
+  again.
+
 ## 0.1.0 — programming steps and activity diagrams
 
 Procedures and scenarios, drawn from the source: step tables and flowcharts

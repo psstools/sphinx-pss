@@ -7,6 +7,10 @@ for the parts that exist) and ``S4-TEST-3``:
 - ``graphviz`` draws, ``off`` draws nothing, and a missing ``dot`` or an
   unloaded ``sphinxcontrib-mermaid`` is one warning and a table instead;
 - links resolve to the documented object;
+- the diagram is in the doctree as soon as the page is read, the same for
+  every builder, so builders can share a doctree cache and a builder that
+  renders diagrams before ``doctree-resolved`` (sphinxcontrib-confluencebuilder)
+  draws them;
 - two builds write the same diagrams, byte for byte.
 
 ``test-steps-flowchart`` asks for a flowchart three ways: ``pss:steps`` with
@@ -16,6 +20,7 @@ for the parts that exist) and ``S4-TEST-3``:
 
 from __future__ import annotations
 
+import io
 import re
 import shutil
 import subprocess
@@ -23,7 +28,7 @@ import subprocess
 import pytest
 from sphinx.util.console import strip_colors
 
-from sphinx_pss.autodoc.diagrams import pss_diagram, to_dot, to_mermaid
+from sphinx_pss.autodoc.diagrams import diagram_nodes, to_dot, to_mermaid
 from sphinx_pss.model.graph import Graph
 
 needs_dot = pytest.mark.skipif(shutil.which("dot") is None, reason="Graphviz's dot is not installed")
@@ -39,7 +44,7 @@ def _messages(warning) -> list[tuple[str, int, str]]:
 
 
 def _resolved(app):
-    """The page as it is written: diagrams replaced by the back-end's nodes."""
+    """The page as it is written: diagrams with their links."""
     return app.env.get_and_resolve_doctree("index", app.builder, tags=app.tags)
 
 
@@ -185,7 +190,7 @@ def test_graphviz_draws_each_flowchart(app, warning) -> None:
         "Flowchart of the steps of eth_pkg::init_mac",
         "Flowchart of the steps of eth_pkg::clear_rx",
     ]
-    assert not list(doctree.findall(pss_diagram))
+    assert diagram_nodes(doctree) == charts
     # Only ':format: both' has a table as well.
     assert [t["pss:target"] for t in _step_tables(doctree)] == ["eth_pkg::init_mac"]
     assert len(list((app.outdir / "_images").glob("graphviz-*.svg"))) == 3
@@ -229,6 +234,70 @@ def test_png_output_keeps_links_in_an_image_map(app) -> None:
     html = (app.outdir / "index.html").read_text()
 
     assert re.search(r'<area [^>]*href="index.html#pss-eth_pkg.init_miim"', html)
+
+
+# --- other builders -------------------------------------------------------------------
+
+
+@needs_dot
+@pytest.mark.sphinx("text", testroot="steps-flowchart", freshenv=True, warningiserror=True)
+def test_the_pickled_page_already_holds_the_back_ends_nodes(app, warning) -> None:
+    from sphinx.ext.graphviz import graphviz
+
+    app.build()
+    charts = diagram_nodes(app.env.get_doctree("index"))
+
+    assert _messages(warning) == []
+    assert len(charts) == 3
+    assert all(isinstance(c, graphviz) and c["options"] == {"docname": "index"} for c in charts)
+    assert "URL=" not in "".join(c["code"] for c in charts)
+
+
+def _linked_svgs(outdir) -> list:
+    return [p for p in (outdir / "_images").glob("graphviz-*.svg") if "href=" in p.read_text()]
+
+
+@needs_dot
+@pytest.mark.parametrize("first", ["text", "html"])
+@pytest.mark.sphinx("html", testroot="steps-flowchart")
+def test_builders_can_share_the_doctree_cache(make_app, rootdir, tmp_path, first) -> None:
+    """As ``sphinx-build -M`` does: the second build reads nothing again."""
+    from sphinx.ext.graphviz import graphviz
+
+    srcdir = tmp_path / "src"
+    shutil.copytree(rootdir / "test-steps-flowchart", srcdir)
+    make_app(first, srcdir=srcdir, freshenv=True).build()
+    status = io.StringIO()
+    second = "html" if first == "text" else "text"
+    app = make_app(second, srcdir=srcdir, status=status)
+    app.build()
+
+    assert "0 added, 0 changed, 0 removed" in strip_colors(status.getvalue())
+    assert all(isinstance(c, graphviz) for c in diagram_nodes(app.env.get_doctree("index")))
+    html = make_app("html", srcdir=srcdir, freshenv=False)
+    html.build()
+    assert len(_linked_svgs(html.outdir)) == 1
+
+
+@needs_dot
+@pytest.mark.sphinx("html", testroot="steps-flowchart")
+def test_confluence_publishes_each_diagram(make_app, rootdir, tmp_path) -> None:
+    pytest.importorskip("sphinxcontrib.confluencebuilder")
+    srcdir = tmp_path / "src"
+    shutil.copytree(rootdir / "test-steps-flowchart", srcdir)
+    warning = io.StringIO()
+    overrides = {
+        "extensions": ["sphinx_pss", "sphinxcontrib.confluencebuilder"],
+        # Else, with sphinxcontrib-mermaid installed but not loaded, the
+        # builder asks for its settings.
+        "confluence_adv_restricted": ["ext-sphinxcontrib.mermaid"],
+    }
+    app = make_app("confluence", srcdir=srcdir, freshenv=True, confoverrides=overrides, warning=warning)
+    app.build()
+
+    assert "unknown node" not in warning.getvalue()
+    page = (app.outdir / "index.conf").read_text()
+    assert len(re.findall(r'ri:filename="graphviz-[0-9a-f]+\.svg"', page)) == 3
 
 
 # --- degrading -------------------------------------------------------------------------
@@ -317,6 +386,7 @@ def test_mermaid_draws_each_flowchart(app, warning) -> None:
 
     assert _messages(warning) == []
     assert len(charts) == 3
+    assert all(isinstance(c, mermaid) for c in diagram_nodes(app.env.get_doctree("index")))
     assert all(c["code"].startswith("flowchart TD\n") for c in charts)
     assert '    click n4 href "index.html#pss-eth_pkg.init_miim" "eth_mac.pss:79"' in charts[1]["code"].splitlines()
     assert 'class="mermaid' in (app.outdir / "index.html").read_text()

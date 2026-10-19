@@ -15,7 +15,7 @@ import pytest
 from docutils import nodes
 from sphinx.util.console import strip_colors
 
-from sphinx_pss.autodoc.diagrams import pss_diagram
+from sphinx_pss.autodoc.diagrams import diagram_nodes
 
 needs_dot = pytest.mark.skipif(shutil.which("dot") is None, reason="Graphviz's dot is not installed")
 
@@ -53,7 +53,7 @@ def test_each_request_draws_what_it_asks_for(app, warning) -> None:
     charts = _graphviz(doctree)
 
     assert _messages(warning) == []
-    assert not list(doctree.findall(pss_diagram))
+    assert diagram_nodes(doctree) == charts
     assert [c["alt"] for c in charts] == [
         f"Activity diagram of {DMA}all_kinds: 33 actions traversed",
         f"Activity diagram of {DMA}multi: 2 actions traversed",

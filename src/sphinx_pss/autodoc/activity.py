@@ -138,7 +138,7 @@ def render_activity(directive: SphinxDirective, target: str, options: dict[str, 
         describe_source=lambda ref: f"{display_path(env, ref.path)}:{ref.line}",
     )
     figure = nodes.figure(classes=["pss-activity"])
-    diagram = diagrams.diagram_node(graph, backend, _alt(shown), classes=["pss-activity-diagram"])
+    diagram = diagrams.diagram_node(graph, backend, _alt(shown), env.docname, classes=["pss-activity-diagram"])
     diagram["pss:target"] = obj.qualname
     figure += diagram
     figure += nodes.caption(text=options.get("caption") or obj.qualname)

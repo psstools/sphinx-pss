@@ -88,6 +88,16 @@ flowchart TD
     n10 -->|"done"| n12
 ```
 
+## Other builders
+
+Links are added only in HTML output. A Graphviz diagram is drawn by every
+builder that `sphinx.ext.graphviz` supports, and outside HTML it has no
+links. That includes LaTeX and
+[sphinxcontrib-confluencebuilder](https://pypi.org/project/sphinxcontrib-confluencebuilder/),
+which publishes each Graphviz diagram as an image attachment. Builders can
+share one doctree cache, as `sphinx-build -M` (`make html`, `make latexpdf`)
+does, in any order.
+
 ## When a diagram can't be drawn
 
 A missing `dot`, or `"mermaid"` without its extension, doesn't fail the
