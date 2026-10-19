@@ -1,9 +1,9 @@
 # Diagrams are dropped by builders that pre-process doctrees (e.g. Confluence)
 
-> **Status (2026-10-19): fixed, not yet released.** The fix below is
+> **Status (2026-10-19): fixed in 0.1.1.** The fix below is
 > implemented in `autodoc/diagrams.py`, with tests in
 > `tests/autodoc/test_diagrams.py`, a note in `docs/usage/diagrams.md`,
-> and an entry in `CHANGELOG.md` under *Unreleased*.
+> and an entry in `CHANGELOG.md` under *0.1.1*.
 
 **sphinx-pss:** `psstools/sphinx-pss` @ `0d22c54` (`autodoc/diagrams.py` is
 unchanged at `14a5143`)
