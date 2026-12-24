@@ -26,6 +26,7 @@ templates_path = ["_templates"]
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 
 html_theme = "furo"
+html_baseurl = "https://psstools.github.io/sphinx-pss/"
 html_static_path = ["_static"]
 
 intersphinx_mapping = {

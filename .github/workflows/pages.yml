@@ -1,0 +1,66 @@
+# Publishes this repo's documentation to GitHub Pages at
+# https://psstools.github.io/sphinx-pss/ (Pages build_type=workflow; there is no
+# gh-pages branch). Docs are not a release: they follow the default branch.
+# The deploy job is guarded to github.com so a Forgejo runner never attempts it;
+# the mirror tooling sanctions this file through docs_publisher = "github-pages"
+# in sync-policy.toml.
+name: Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Graphviz
+        # Flowcharts and activity diagrams are drawn with dot; -W fails on a
+        # missing dot, and the published docs must have their diagrams.
+        run: sudo apt-get update && sudo apt-get install -y graphviz
+      - name: Install sphinx-pss
+        # pip resolves everything, pssparser included, from PyPI.
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[docs]"
+          python -m pip list | grep -i -E "^(pssparser|pygments-pss|sphinx) "
+      - name: Verify pssparser can extract doc comments
+        run: python -c "from sphinx_pss._capability import check_pssparser as c; print('pssparser', c())"
+      - name: Build the documentation
+        run: python -m sphinx -W -b html docs docs/_build/html
+      - name: Sanity-check the documentation build
+        # Sphinx exits 0 on a build that produced almost nothing. A known-good
+        # build produces 11 pages and 7 diagram images.
+        run: |
+          test -s docs/_build/html/index.html \
+            || { echo "::error::no index.html in the build output"; exit 1; }
+          n=$(find docs/_build/html -name '*.html' | wc -l)
+          echo "generated pages: $n"
+          [ "$n" -ge 8 ] || { echo "::error::only $n pages built; a known-good build produces 11"; exit 1; }
+          i=$(find docs/_build/html/_images -type f 2>/dev/null | wc -l)
+          echo "diagram images: $i"
+          [ "$i" -ge 1 ] || { echo "::error::no diagram images; Graphviz output is missing"; exit 1; }
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/_build/html
+  deploy:
+    needs: build
+    if: github.server_url == 'https://github.com' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

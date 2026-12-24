@@ -179,7 +179,7 @@ def setup(app):
 ## PSS syntax highlighting
 
 PSS code blocks highlight with no configuration. The lexer lives in
-[`pygments-pss`](https://git.dvkit.org/psstools/pygments-pss.git), which this
+[`pygments-pss`](https://psstools.github.io/pygments-pss/), which this
 extension depends on; it registers itself through a `pygments.lexers` entry
 point, so Pygments finds it wherever it looks.
 

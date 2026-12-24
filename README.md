@@ -8,7 +8,7 @@ declarations and doc comments are pulled directly from PSS source via
 [`pssparser`](https://github.com/psstools/pssparser), and rendered through a
 custom `pss` Sphinx domain.
 
-**Documentation:** <https://dvkit.org/psstools/sphinx-pss/>
+**Documentation:** <https://psstools.github.io/sphinx-pss/>
 
 Beyond declarations, it renders the structure that is specific to PSS and that
 no general-purpose documentation tool can produce — flow-object producer /
@@ -32,7 +32,8 @@ Mermaid. For a codebase that already writes `// Step: …`, an opt-in
    :format: both
 ```
 
-See `docs/usage/steps.md` and `docs/usage/diagrams.md`.
+See [programming steps](https://psstools.github.io/sphinx-pss/usage/steps.html) and
+[diagrams](https://psstools.github.io/sphinx-pss/usage/diagrams.html).
 
 ## Activity diagrams
 
@@ -47,7 +48,7 @@ Programming steps marked in the activity become labelled regions of it.
    :depth: 2
 ```
 
-See `docs/usage/activities.md`.
+See [activity diagrams](https://psstools.github.io/sphinx-pss/usage/activities.html).
 
 ## Status
 
@@ -61,7 +62,7 @@ implementation plan.
 - `pssparser` 3.1.0 or later, a PSS 3.1 parser (a C++/Cython extension —
   prebuilt wheels are published for common platforms; otherwise it must be
   built)
-- [`pygments-pss`](https://git.dvkit.org/psstools/pygments-pss.git), installed
+- [`pygments-pss`](https://psstools.github.io/pygments-pss/), installed
   automatically — it provides the `pss` Pygments lexer
 
 ## Syntax highlighting
@@ -73,6 +74,10 @@ only Sphinx — a project that wants highlighting and nothing else can depend on
 `pygments-pss` alone.
 
 ## Quick start
+
+```bash
+pip install sphinx-pss
+```
 
 ```python
 # conf.py

@@ -231,12 +231,13 @@ def test_the_steps_page_draws_a_live_flowchart(docs_build) -> None:
     assert [n.label for n in chart.nodes if n.shape == "decision"] == ["speed", "(read_reg(0x2A0) & 0x4) == 0"]
     html = (app.outdir / "usage" / "steps.html").read_text()
     assert 'class="graphviz pss-diagram pss-steps-flowchart"' in html
-    # Two step flowcharts, the steps page's two activity diagrams, and the
+    # The front page's activity diagram, two step flowcharts, the steps page's two
+    # activity diagrams, and the
     # activities page's three. Sphinx names an image by its text, and without
     # a parser that reads activity steps the steps page's two are the same.
     from sphinx_pss._capability import activity_comments_supported
 
-    images = 7 if activity_comments_supported() else 6
+    images = 8 if activity_comments_supported() else 7
     assert len(list((app.outdir / "_images").glob("graphviz-*.svg"))) == images
 
 

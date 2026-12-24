@@ -52,6 +52,11 @@ test = [
     "sphinxcontrib-mermaid",
 ]
 docs = [
+    # The docs render tests/fixtures/pss, and pssparser 3.9.0 rejects the
+    # `replicate` in activities/*.pss (a handle declared outside it, LRM
+    # 11.5.1.1 g). Drop the cap when the fixtures and the activity reader
+    # follow 3.9.0.
+    "pssparser<3.9",
     "myst-parser",
     "furo",
 ]
@@ -68,11 +73,11 @@ sphinx-pss = "sphinx_pss.checkers"
 
 [project.urls]
 # A released version's metadata can never be edited, so every link here must
-# be one that stays live: dvkit.org publishes the docs, and GitHub is the
+# be one that stays live: GitHub Pages publishes the docs, and GitHub is the
 # public mirror of git.dvkit.org (which serves clones, not browsable pages).
-Documentation = "https://dvkit.org/psstools/sphinx-pss/"
+Documentation = "https://psstools.github.io/sphinx-pss/"
 Source = "https://github.com/psstools/sphinx-pss"
-Homepage = "https://accellera.org/downloads/standards/portable-stimulus"
+Homepage = "https://psstools.github.io/sphinx-pss/"
 
 [tool.setuptools.dynamic]
 version = { attr = "sphinx_pss.__version__._pkg_version" }

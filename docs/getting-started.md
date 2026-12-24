@@ -31,7 +31,7 @@ $ python -c "from sphinx_pss._capability import check_pssparser as c; print(c())
 ```
 
 Syntax highlighting for `pss` code blocks comes from
-[`pygments-pss`](https://git.dvkit.org/psstools/pygments-pss.git), which
+[`pygments-pss`](https://psstools.github.io/pygments-pss/), which
 installs alongside this package and needs no configuration.
 
 ## Minimal `conf.py`
