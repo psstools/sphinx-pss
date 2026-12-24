@@ -10,6 +10,23 @@ custom `pss` Sphinx domain.
 
 **Documentation:** <https://psstools.github.io/sphinx-pss/>
 
+This action, with ordinary comments:
+
+```pss
+// Consume a buffer produced by a transfer.
+//
+// The mirror of Xfer: it takes the buffer as an input, which is what
+// makes the two actions schedulable as a producer/consumer pair.
+action Check {
+    // The buffer to verify.
+    input DmaBuf in_b;
+}
+```
+
+becomes this entry, where `DmaBuf` links to its own:
+
+![The generated entry for the action Check: its description, and its input in_b of type DmaBuf](https://raw.githubusercontent.com/PSSTools/sphinx-pss/main/docs/images/entry.png)
+
 Beyond declarations, it draws activity diagrams and programming-step tables,
 merges what `extend` statements add into a type's entry, and warns when a
 comment names something the code no longer declares.
@@ -31,6 +48,11 @@ Mermaid. For a codebase that already writes `// Step: …`, an opt-in
    :format: both
 ```
 
+The table it makes from the
+[Ethernet bring-up example](https://psstools.github.io/sphinx-pss/examples/steps.html):
+
+![A numbered table of steps; the steps of called functions are nested under the step that calls them](https://raw.githubusercontent.com/PSSTools/sphinx-pss/main/docs/images/steps.png)
+
 See [programming steps](https://psstools.github.io/sphinx-pss/usage/steps.html) and
 [diagrams](https://psstools.github.io/sphinx-pss/usage/diagrams.html).
 
@@ -46,6 +68,10 @@ Programming steps marked in the activity become labelled regions of it.
 .. pss:activity-diagram:: xfer_pkg::dma_c::xfer
    :depth: 2
 ```
+
+An action's source, the directive, and the diagram it draws:
+
+![PSS source of the action xfer, and its activity diagram with a fork, a join and a decision](https://raw.githubusercontent.com/PSSTools/sphinx-pss/main/docs/images/activity.png)
 
 See [activity diagrams](https://psstools.github.io/sphinx-pss/usage/activities.html).
 
