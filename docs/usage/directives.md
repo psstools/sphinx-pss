@@ -1,8 +1,8 @@
 # Directives, roles and configuration
 
-This is the reference for what ships today. Flow tables, diagrams, activities
-and the whole-tree front end land in later phases; this page grows to cover
-them as they do.
+This page lists every directive, role, configuration value and event. Step
+tables and activity diagrams have pages of their own:
+{doc}`steps` and {doc}`activities`.
 
 ## Autodoc directives
 
@@ -25,33 +25,37 @@ Each takes one qualified PSS name and documents it from source.
 | `autopssresource` | a resource |
 | `autopssenum` | an enum |
 | `autopssfunction` | a function |
-| `autopssobject` | any of the above, when spelling the kind adds nothing |
+| `autopssobject` | any of the above, and what has no directive of its own, such as a monitor or a single field |
 
 A directive that names an object of the wrong kind reports an error rather than
 documenting it, so `autopssbuffer` cannot quietly document an action.
 
-A name that does not resolve reports what it might have meant:
+Write the full name. A name whose last part is unique in the model works as
+well, such as `Xfer`. When several objects share that last part, the error lists
+them:
 
 ```text
-ERROR: sphinx-pss: no PSS object named 'dma_pkg::Dma::Xfr' of kind action;
-       did you mean dma_pkg::Dma::Xfer?
+ERROR: sphinx-pss: no PSS object named 'Shared' of kind action; did you mean p::C1::Shared, p::C2::Shared?
 ```
 
 ### Options
 
 | Option | Effect |
 |---|---|
-| `:members:` | Document the element's members |
+| `:members:` | Document the element's members, and theirs in turn. Members with no documentation are left out |
 | `:no-members:` | Turn off a project-wide `members` default for this directive |
-| `:undoc-members:` | Include members with no documentation, and report the ones that should have some |
+| `:undoc-members:` | Include members with no documentation, and warn about flow references and resource claims among them |
 | `:exclude-members:` | Comma- or space-separated names to leave out |
 | `:member-order:` | `source` (default), `alpha`, or `groups` |
-| `:inherited-members:` | Include members from base types *(Phase 2)* |
-| `:recursive:` | Descend into nested types |
-| `:show-extensions:` | Label members contributed by an `extend` |
+| `:show-extensions:` | Label members that an `extend` in another file adds, with the path and line of the `extend` as the build machine sees them. One in the type's own file isn't labelled |
 | `:no-index:` | Do not add an index entry or a cross-reference target |
-| `:doc-style:` | Override `pss_doc_style` for this directive |
-| `:steps:` | `autopssfunction`, `autopssaction` and `autopsscomponent` only: add the {ref}`step table <showing-steps>` to the entry. Takes `:exec:`, `:numbering:`, `:expand-calls:` and `:depth:` |
+| `:steps:` | `autopssfunction`, `autopssaction` and `autopsscomponent` only: add the {ref}`step table <showing-steps>` to the entry. Takes the table's own options as well, such as `:numbering:` |
+| `:activity-diagram:` | `autopssaction`, `autopsscomponent`, `autopsspackage` and `autopssobject` only: add {doc}`activity diagrams <activities>`. Takes `:activity-format:`, `:activity-depth:`, `:activity-steps:` and `:activity-weights:` |
+
+`:inherited-members:`, `:recursive:` and `:doc-style:` are accepted too, but
+aren't implemented. The first two do nothing. Leave `:doc-style:` out: any value
+but `native` stops the build. To show what an action inherits, document its base
+action; the entry's signature names it.
 
 `:member-order: source` is the default because for PSS the declaration order
 carries meaning — an action's flow signature reads in the order it was written.
@@ -72,7 +76,6 @@ how you add commentary that does not belong in the source:
 
 Autodoc emits these, and they are equally available by hand — for documenting a
 model whose sources you do not have, or for overriding what autodoc produced.
-The generated and hand-written paths are the same path.
 
 ```rst
 .. pss:component:: Dma
@@ -137,9 +140,9 @@ unambiguous. Resolution is lexical, so a bare name inside a documented scope
 finds that scope's member first. A leading `~` shortens the displayed title to
 the last component while keeping the link.
 
-An unresolved reference warns; an ambiguous one warns *and lists the
-candidates*, because the useful thing to say about a name that plainly exists is
-which one was meant.
+A role links only to what some page documents. A reference to anything else
+gives a warning, and so does a bare name that fits several objects; that
+warning lists the candidates.
 
 ## Configuration
 
@@ -147,16 +150,18 @@ which one was meant.
 |---|---|---|
 | `pss_source_dirs` | `[]` | Directories searched recursively for `.pss` files. Relative paths resolve against `conf.py`'s directory |
 | `pss_source_files` | `[]` | Explicit files, in order. Use when the build unit's order matters |
-| `pss_doc_style` | `"native"` | Doc-comment dialect: `native`, `doxygen` *(Phase 4)*, or `auto` |
-| `pss_document_stdlib` | `False` | Publish the PSS standard library as well. It is always parsed and indexed so references into it resolve; this decides whether it is *documented* |
+| `pss_document_stdlib` | `False` | Let the `autopss*` directives document the PSS standard library, for example `addr_reg_pkg` |
 | `pss_tolerate_link_errors` | `False` | Continue after a link failure with declarations and doc comments only |
 | `pss_diagrams` | `"graphviz"` | What draws diagrams: `graphviz`, `mermaid`, or `off`. See [Diagrams](diagrams.md) |
-| `pss_viewcode` | `True` | Generate `[source]` links *(Phase 3)* |
 | `pss_default_options` | `{}` | Options applied to every `autopss*` directive. `steps` isn't allowed: a step table is only shown where a page asks for one |
 
 ```python
 pss_default_options = {"members": True, "member-order": "source"}
 ```
+
+Two more values are accepted but have no effect yet: `pss_doc_style`, since
+{doc}`native <native-style>` is the only comment style there is, and
+`pss_viewcode`, meant for links to the source.
 
 An invalid value fails the build immediately with a message naming what was
 accepted, rather than surfacing later as an empty page.

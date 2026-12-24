@@ -8,11 +8,14 @@ declarations and doc comments are read directly from PSS source through
 [`pssparser`](https://github.com/psstools/pssparser), and rendered through a
 custom `pss` Sphinx domain.
 
-What sets it apart from a general-purpose documentation tool is that it
-understands what PSS *means*. From a project-wide index it can render the
-producer/consumer relationships around each flow object, the activity graph of a
-compound action, the static component instance tree, and where each member of a
-type came from when that type is spread across `extend` sites.
+It reads the whole model, so it can show more than declarations:
+
+- an action's activity, as a [diagram](usage/activities.md);
+- the steps of a device-programming sequence, as a numbered
+  [table or flowchart](usage/steps.md);
+- a type with everything its `extend` statements add, from any file;
+- a warning when a comment names a field, flow object or resource that the code
+  no longer declares.
 
 It is for teams that write PSS and want reference documentation that stays in
 step with the source. Install it, name it in `conf.py`, and point a directive at
@@ -71,6 +74,5 @@ examples/steps
 
 ## Project status
 
-Early development. Design notes and the phased build plan live in `design/` in
-the repository — they are working documents rather than documentation, so they
-are not published here.
+Early development: options and output may still change between releases. See the
+[changelog](https://github.com/psstools/sphinx-pss/blob/main/CHANGELOG.md).

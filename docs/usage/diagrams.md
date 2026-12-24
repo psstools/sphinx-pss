@@ -2,8 +2,7 @@
 
 Diagrams are drawn from the model at build time, so they change when the code
 does. There are two kinds: the {ref}`step flowchart <step-flowcharts>` and the
-{doc}`activity diagram <activities>`. Flow and component diagrams will use the
-same back-end and the same settings.
+{doc}`activity diagram <activities>`.
 
 ## Choosing a back-end
 
@@ -53,7 +52,7 @@ diagram's boxes clickable, set:
 mermaid_init_config = {"startOnLoad": False, "securityLevel": "loose"}
 ```
 
-This is the flowchart of `set_speed` from the previous page, as `sphinx-pss`
+This is the flowchart of `set_speed` from the {ref}`steps page <step-conditions-and-loops>`, as `sphinx-pss`
 writes it for Mermaid:
 
 ```{code-block} text

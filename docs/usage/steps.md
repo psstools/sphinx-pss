@@ -283,13 +283,10 @@ numbering styles.
 (steps-in-activities)=
 ## Steps in activities
 
-```{admonition} Needs a newer pssparser
-:class: note
-
-Markers in an activity are read from the comments pssparser attaches to
-activity statements, and releases up to 3.1.7 attach none. With such a
-parser, activity diagrams are drawn without steps, and the build says why
-once, as a `pss.step_unsupported` warning at the first marker it finds.
+```{note}
+This needs pssparser 3.2.0 or later. With an older one, activity diagrams are
+drawn without steps, and the build says why once, as a `pss.step_unsupported`
+warning at the first marker it finds.
 ```
 
 A compound action's `activity` can be marked like a function body. The steps

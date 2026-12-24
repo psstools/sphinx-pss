@@ -2,33 +2,26 @@
 
 ## Install
 
-`sphinx-pss` needs [`pssparser`](https://github.com/psstools/pssparser) 3.1.0 or
-later — a parser targeting PSS 3.1.
-
-Separately, on its first parse the extension checks that the installed parser
-actually extracts a doc comment from an attributed field such as `rand int len`
-(the most commonly documented element in real PSS), and fails with an explicit
-message rather than producing documentation with most of the prose silently
-missing. That check tests the capability, not the version number, so a
-`pssparser` built from a source tree (which reports `0.0.0`) works too.
-
-`pssparser` is a C++/Cython extension, not a pure-Python wheel, so it has to be
-*built* rather than merely downloaded. If a prebuilt wheel exists for your
-platform, `pip` will use it:
-
 ```console
 $ pip install sphinx-pss
 ```
 
-Otherwise build `pssparser` first, following its own README, and then install
-`sphinx-pss` against it.
+You need Python 3.10 or later; Sphinx 8 or later is installed if you don't
+have it. The command also installs
+[`pssparser`](https://psstools.github.io/pssparser/), which reads the PSS
+source. It has prebuilt wheels for Linux (x86-64 and ARM), Windows and macOS on
+Apple silicon. On another platform, build `pssparser` first, following its own
+README.
 
-Verify the install:
+To check the install, print the version of the parser it uses:
 
 ```console
 $ python -c "from sphinx_pss._capability import check_pssparser as c; print(c())"
-3.1.7
+3.9.0
 ```
+
+If the installed `pssparser` is too old to read doc comments properly, the
+build stops and says so, rather than leaving text out.
 
 Syntax highlighting for `pss` code blocks comes from
 [`pygments-pss`](https://psstools.github.io/pygments-pss/), which
@@ -49,16 +42,12 @@ default; see {doc}`usage/directives` for the full list.
 
 Two notes about how sources are handled:
 
-- **The whole project is parsed once, as one unit.** PSS's interesting
-  relationships — `extend` merging, inheritance, flow-object typing — only
-  exist across the whole model, so the extension parses and links everything on
-  `builder-inited` and every directive resolves into the result. Nothing
-  re-parses per directive.
-- **The sources must link.** Unlike a language where a syntax-only pass still
-  gives you something, a PSS model that does not link has no resolved types and
-  therefore no cross references. If yours cannot link yet, set
-  `pss_tolerate_link_errors = True` to document declarations and doc comments
-  anyway; the build will say plainly that it is degraded.
+- **The whole project is parsed once, as one unit**, at the start of the build,
+  so an `extend` in one file shows up in the entry of a type from another.
+- **The sources must link.** An unknown type, for example, stops the build. If
+  your model can't link yet, set `pss_tolerate_link_errors = True`: the build
+  then documents declarations and doc comments, without cross references,
+  `extend` merging or diagrams, and a warning says so.
 
 ## Your first page
 
@@ -106,8 +95,9 @@ same string.
 The :pss:action:`dma_pkg::Dma::Xfer` action fills a :pss:buffer:`DmaBuf`.
 ```
 
-A bare name works when it is unambiguous. When it is not, the build tells you
-what it could have meant rather than picking one:
+A role links to an object that some page documents. A bare name works when only
+one documented object has it. Otherwise the build lists the candidates rather
+than picking one:
 
 ```text
 WARNING: ambiguous PSS reference :pss:action:`Shared`;

@@ -132,6 +132,10 @@ It is also what a page shows when the diagram can't be drawn: with
 
 ## What isn't drawn
 
+- **A `replicate` with a handle declared in its body.** With 0.1.1, drawing
+  `replicate (4) { S x; x; }` stops the build with an `IndexError`. Until that
+  is fixed, traverse by type, `replicate (4) { do S; }`, or don't ask for that
+  action's diagram.
 - **A `bind` whose ends can't be placed.** When a handle is traversed in two
   places, or a path reaches into a sub-action, there's no single box to draw
   the line to. The caption lists it instead: `Also bound: f.data ↔ c1.src`.

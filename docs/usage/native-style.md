@@ -1,13 +1,9 @@
 # The native doc-comment style
 
-PSS has no entrenched documentation convention. There is no UVM-style legacy to
-accommodate and no vendor format to be compatible with, which is an unusual
-opportunity: the convention can be designed rather than inherited.
-
-This page is that design. It has two parts — where a comment goes and what it
-may contain, which is straightforward, and the **field vocabulary**, which is
-where the real work is, because a documentation convention for PSS has to name
-things that Python and SystemVerilog conventions never had to.
+PSS has no documentation convention of its own, so `sphinx-pss` defines one.
+This page says where a comment goes, what it may contain, and which **fields**
+it can use to describe what is specific to PSS, such as flow objects and
+resource claims.
 
 ## Where documentation goes
 
@@ -40,18 +36,16 @@ A leading comment always wins over a trailing one, so adding prose above a field
 never silently competes with the note beside it.
 
 :::{note}
-The association rules, the marker forms, and the trailing-comment convention are
-implemented in `pssparser` and specified in its `docs/doc_comments.rst`. They
-are deliberately documented once, there, rather than restated here where the two
-could drift apart. This page owns the *convention* — what to write and how to
-structure it.
+`pssparser` decides which comment belongs to which declaration. Its
+[doc comments page](https://psstools.github.io/pssparser/doc_comments.html) has
+the full rules.
 :::
 
 ## What a comment contains
 
-**The first paragraph is the summary.** It appears in listings and as the
-element's lead, so write it as a sentence about what the element *is* or
-*does*. Everything after the first blank line is the body.
+**The first paragraph is the summary.** It opens the element's entry, so write
+it as a sentence about what the element *is* or *does*. Everything after the
+first blank line is the body.
 
 **The body is reStructuredText.** Not a custom markup language — the full
 Sphinx toolbox, including literal blocks, lists, admonitions and references:
@@ -97,14 +91,17 @@ claims resources, and those are the things a reader needs named.
 | `:field X:` | any type scope | An attribute field, when not documented at its declaration |
 | `:constraint C:` | any type scope | The intent of a named constraint |
 | `:pool P:` | component | A pool declaration and its bind intent |
-| `:exec K:` | action, component | What a `body` / `run_start` / `init_down` block does |
-| `:covers C:` | action, covergroup | Coverage intent |
+| `:exec K:` | action, component, monitor | What a `body` / `run_start` / `init_down` block does |
+| `:covers C:` | action, monitor | Coverage intent |
 | `:req:` | anything | Traceability IDs |
-| `:group:` | any member | Logical grouping, rendered as a rubric |
+| `:group:` | any member | The name of a group the member belongs to |
 | `:realizes:` | action | The target-side operation this action stands for |
 
 `:parameter:`, `:requirement:`, `:attr:` and a few other natural spellings are
-accepted as aliases.
+accepted as aliases. `:returns:`, `:raises:`, `:see:`, `:note:` and `:warning:`
+are accepted on anything. Every field is shown the same way, as its name and
+text in the entry's field list; `:group:` doesn't reorder members, and `:req:`
+isn't collected into an index.
 
 Worked example:
 
@@ -147,7 +144,8 @@ redundant and the second one wins nothing.
 
 ## Cross-validation, or why this is more than a naming scheme
 
-Every field that names a declaration is checked against the model.
+Fields that name a flow object, resource claim, attribute, constraint or pool
+are checked against the model. `:exec:` and `:covers:` aren't.
 
 **A field naming something the element does not declare is a warning.** This is
 the case that matters, because it is what happens when a flow object is renamed
@@ -161,16 +159,15 @@ WARNING: ':output out_b:' names something action 'dma_pkg::Dma::Xfer' does not
 The message lists what *is* declared, so the fix does not require opening the
 source.
 
-**A misspelled field name is a warning too**, rather than being rendered as a
-generic field:
+**A misspelled field name is a warning too:**
 
 ```text
 WARNING: unknown documentation field ':ouput:' on action 'dma_pkg::Dma::Xfer';
          known fields: constraint, covers, exec, field, group, input, lock, ...
 ```
 
-Without this, `:ouput out_b:` renders as a field called "Ouput" and looks
-entirely fine.
+The page still shows it, as a field called "Ouput", so the warning is what
+tells you.
 
 **A field used on the wrong kind of element is a warning.** `:pool:` documents a
 component, and an action cannot declare one.
@@ -199,7 +196,7 @@ Not enforced, but they make the output better:
 - **Document flow objects from the consumer's point of view.** "The filled
   destination buffer" tells a reader what they will receive; "output buffer"
   restates the declaration.
-- **Put requirement IDs in `:req:` rather than in prose**, so the Phase-4
-  requirements index can find them.
+- **Put requirement IDs in `:req:` rather than in prose**, so that readers and
+  scripts can find them.
 - **Do not restate the type.** `:param len: an int` adds nothing that the
   signature does not already show.

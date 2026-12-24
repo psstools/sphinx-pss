@@ -10,10 +10,9 @@ custom `pss` Sphinx domain.
 
 **Documentation:** <https://psstools.github.io/sphinx-pss/>
 
-Beyond declarations, it renders the structure that is specific to PSS and that
-no general-purpose documentation tool can produce — flow-object producer /
-consumer relationships, activity graphs, component instance trees, and `extend`
-provenance.
+Beyond declarations, it draws activity diagrams and programming-step tables,
+merges what `extend` statements add into a type's entry, and warns when a
+comment names something the code no longer declares.
 
 ## Programming steps
 
@@ -52,16 +51,16 @@ See [activity diagrams](https://psstools.github.io/sphinx-pss/usage/activities.h
 
 ## Status
 
-Early development. See `design/` for the design and the phased
-implementation plan.
+Early development: options and output may still change between releases. See
+`CHANGELOG.md`.
 
 ## Requirements
 
 - Python 3.10+
 - Sphinx 8+
-- `pssparser` 3.1.0 or later, a PSS 3.1 parser (a C++/Cython extension —
-  prebuilt wheels are published for common platforms; otherwise it must be
-  built)
+- [`pssparser`](https://psstools.github.io/pssparser/) 3.1.0 or later,
+  installed automatically. It has wheels for Linux, Windows and macOS on Apple
+  silicon; elsewhere it must be built
 - [`pygments-pss`](https://psstools.github.io/pygments-pss/), installed
   automatically — it provides the `pss` Pygments lexer
 
@@ -84,7 +83,6 @@ pip install sphinx-pss
 extensions = ["sphinx_pss"]
 
 pss_source_dirs = ["../model"]
-pss_doc_style = "native"
 ```
 
 ```rst
